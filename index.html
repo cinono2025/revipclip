@@ -138,7 +138,7 @@ const L=[
  f:`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${Y}"/></marker></defs><text x="36" y="222">A</text><text x="170" y="42">B</text><text x="330" y="196">C</text><g data-s="1"><path class="k" marker-end="url(#a)" d="M52 206L166 56"/></g><g data-s="2"><path class="k" marker-end="url(#a)" d="M172 56L312 182"/></g><g data-s="3"><path class="k ky" marker-end="url(#b)" d="M54 212L310 190"/><text class="y" x="180" y="270" style="font-size:25px">A→B + B→C = A→C</text></g>`,
  st:[['Trois points A, B et C. Comment aller de A à C ?'],['On suit d’abord le vecteur AB.','On suit d’abord le vecteur A B.'],['Puis le vecteur BC, qui part de B, là où le premier s’arrête.','Puis le vecteur B C, qui part de B, là où le premier s’arrête.'],['Le trajet total est le vecteur AC : c’est la relation de Chasles.','Le trajet total est le vecteur A C : c’est la relation de Chasles.']],
  qz:[['Vecteur MN + vecteur NP = ?',['vecteur MP','vecteur PM','vecteur NM'],0,'La lettre N du milieu disparaît : il reste M puis P.'],['Vecteur AB + vecteur BA = ?',['vecteur AB','vecteur nul','2 vecteurs AB'],1,'On revient au point de départ : c’est le vecteur nul.']]},
-{id:'discriminant-1ere',t:'Résoudre x² − 5x + 6 = 0',m:'Maths',c:'1ère',col:'#24566b',
+{id:'discriminant-1ere',t:'Résoudre x² − 5x + 6 = 0',m:'Maths',c:'1ère',col:'#24566b',
  f:`<path class="k" style="stroke-width:3" d="M20 200H335M35 30V285"/><path class="k" d="M105 75Q185 365 265 75" /><g data-s="1"><text x="190" y="26">Δ = b² − 4ac</text></g><g data-s="2"><text class="y" x="190" y="54">Δ = 25 − 24 = 1</text></g><g data-s="3"><circle cx="155" cy="200" r="8" fill="${Y}"/><circle cx="215" cy="200" r="8" fill="${Y}"/><text class="y" x="136" y="190">2</text><text class="y" x="234" y="190">3</text></g>`,
  st:[['Ici a = 1, b = −5 et c = 6. Où la courbe coupe-t-elle l’axe ?','Ici a égale 1, b égale moins 5 et c égale 6. Où la courbe coupe-t-elle l’axe ?'],['On calcule le discriminant : Δ = b² − 4ac.','On calcule le discriminant : delta égale b au carré moins 4 a c.'],['Δ = 25 − 24 = 1. Il est positif : deux solutions.','Delta égale 25 moins 24, égale 1. Il est positif : deux solutions.'],['x = (5 − 1) ÷ 2 = 2 et x = (5 + 1) ÷ 2 = 3.','Les solutions sont 2 et 3.']],
  qz:[['Si Δ est négatif, l’équation a, dans ℝ…',['deux solutions','une solution','aucune solution'],2,'La courbe ne coupe pas l’axe des abscisses.'],['Le discriminant de x² − 4x + 4 vaut…',['0','8','32'],0,'16 − 16 = 0 : une seule solution, x = 2.']]},
@@ -152,11 +152,94 @@ L.forEach(l=>{l.t=nb(l.t);l.st.forEach(x=>x[0]=nb(x[0]));l.qz.forEach(x=>{x[0]=n
 const I={home:'M3 11L12 3L21 11V21H14V14H10V21H3Z',search:'M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4M16 16L21 21',publish:'M12 5V19M5 12H19',progress:'M4 20V12M12 20V4M20 20V9',heart:'M12 20C2 13 3 5 8 5C10.500 5 12 8 12 8C12 8 13.500 5 16 5C21 5 22 13 12 20Z',save:'M6 3H18V21L12 16L6 21Z',share:'M4 12V20H20V12M12 15V3M8 7L12 3L16 7',voice:'M4 9H8L13 5V19L8 15H4ZM16 9Q18 12 16 15M18.500 6.500Q22 12 18.500 17.500',quiz:'M8 8Q8 4 12 4Q16 4 16 8Q16 11 12 12V15M12 19V19.500'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 let S={like:{},save:{},quiz:{},cls:'Tous'};try{S={...S,...JSON.parse(localStorage.getItem('reviclip')||'{}')}}catch(e){}
-const keep=()=>{try{localStorage.setItem('reviclip',JSON.stringify(S))}catch(e){}};
+let quiet=false,syncT=null,AUTH=null,authMsg='',syncMsg='';
+const AK='reviclip_auth';try{AUTH=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+const keep=()=>{try{localStorage.setItem('reviclip',JSON.stringify(S))}catch(e){}if(!quiet)sbSync()};
 let cur=null,step=0,el=0,play=true,voice=false,tab='home',back=null,tt;
 const CF={whatsapp:'',supabaseUrl:'',supabaseClePublique:'',...(window.CONFIG||{})};
 // Une clé secrète ne doit jamais se trouver dans une page web.
 function secrete(k){k=String(k||'');if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}}
+const SBURL=()=>String(CF.supabaseUrl||'').replace(/\/+$/,'');
+const SBKEY=()=>String(CF.supabaseClePublique||'');
+const sbReady=()=>/^https:\/\/\S+$/i.test(SBURL())&&SBKEY().length>20&&!secrete(SBKEY());
+async function sbToken(force){
+  if(!AUTH||!AUTH.refresh_token)return null;
+  const exp=AUTH.expires_at||0;
+  if(!force&&Date.now()/1000<exp-60)return AUTH.access_token;
+  try{
+    const r=await fetch(SBURL()+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SBKEY(),'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh_token})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    AUTH={access_token:d.access_token,refresh_token:d.refresh_token||AUTH.refresh_token,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user||AUTH.user};
+    localStorage.setItem(AK,JSON.stringify(AUTH));
+    return AUTH.access_token;
+  }catch(e){AUTH=null;localStorage.removeItem(AK);return null}
+}
+async function sbFetch(path,opts={},retry=true){
+  let tok=await sbToken(false);if(!tok)return {ok:false,status:401};
+  const headers={...opts.headers,'apikey':SBKEY(),'Authorization':'Bearer '+tok};
+  let r=await fetch(SBURL()+path,{...opts,headers});
+  if(r.status===401&&retry){tok=await sbToken(true);if(tok){headers['Authorization']='Bearer '+tok;r=await fetch(SBURL()+path,{...opts,headers})}}
+  return r;
+}
+function sbMerge(remote){
+  if(!remote||typeof remote!=='object')return;
+  for(const k of ['like','save'])if(remote[k]&&typeof remote[k]==='object')S[k]={...remote[k],...S[k]};
+  if(remote.quiz&&typeof remote.quiz==='object')for(const id in remote.quiz){const v=+remote.quiz[id]||0;if(v>(+S.quiz[id]||0))S.quiz[id]=v}
+  if((!S.cls||S.cls==='Tous')&&remote.cls)S.cls=remote.cls;
+  quiet=true;try{localStorage.setItem('reviclip',JSON.stringify(S))}catch(e){}quiet=false;
+}
+async function sbPush(){
+  if(!sbReady()||!AUTH)return;
+  try{
+    const r=await sbFetch('/rest/v1/progression?on_conflict=user_id',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({user_id:AUTH.user.id,etat:S})});
+    syncMsg=r.ok?'Progression en ligne à jour ✓':'Erreur de synchronisation';
+  }catch(e){syncMsg='Hors ligne : progression gardée sur ce téléphone';}
+  if($('sbstate'))$('sbstate').textContent=syncMsg;
+}
+function sbSync(){if(!sbReady()||!AUTH)return;clearTimeout(syncT);syncMsg='Synchronisation…';if($('sbstate'))$('sbstate').textContent=syncMsg;syncT=setTimeout(sbPush,600)}
+async function sbPull(){
+  if(!sbReady()||!AUTH)return false;
+  try{
+    const r=await sbFetch('/rest/v1/progression?select=etat&user_id=eq.'+encodeURIComponent(AUTH.user.id));
+    if(!r.ok)return false;
+    const a=await r.json();
+    if(Array.isArray(a)&&a[0]&&a[0].etat)sbMerge(a[0].etat);
+    await sbPush();
+    chips();
+    document.querySelectorAll('.clip').forEach(a=>{const l=find(a.dataset.id);if(!l)return;const bl=a.querySelector('[data-a=like]'),bs=a.querySelector('[data-a=save]');if(bl)bl.setAttribute('aria-pressed',!!S.like[l.id]);if(bs)bs.setAttribute('aria-pressed',!!S.save[l.id])});
+    return true;
+  }catch(e){return false}
+}
+function sbMsg(m){authMsg=m;const e=$('sbmsg');if(e)e.textContent=m}
+async function sbAuth(kind){
+  if(!sbReady())return;
+  const em=($('sbemail')?.value||'').trim(),pw=$('sbpass')?.value||'';
+  if(!em||!pw){sbMsg('Entre ton e-mail et ton mot de passe.');return}
+  if(pw.length<8){sbMsg('Le mot de passe doit faire au moins 8 caractères.');return}
+  sbMsg('Patientez…');
+  try{
+    const url=SBURL()+(kind==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password');
+    const r=await fetch(url,{method:'POST',headers:{'apikey':SBKEY(),'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){sbMsg(d.msg||d.error_description||d.message||'Erreur de connexion');return}
+    if(d.access_token){
+      AUTH={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user};
+      localStorage.setItem(AK,JSON.stringify(AUTH));
+      authMsg='';syncMsg='Connexion réussie. Récupération de la progression…';
+      await sbPull();
+      syncMsg='Progression en ligne à jour ✓';progress();
+    }else{
+      sbMsg('Compte créé. Ouvre l’e-mail reçu pour confirmer, puis reviens te connecter.');
+    }
+  }catch(e){sbMsg('Pas de connexion Internet pour le moment.')}
+}
+function sbOut(){AUTH=null;localStorage.removeItem(AK);authMsg='Déconnecté. La progression reste sur ce téléphone.';syncMsg='';progress()}
+function accountHTML(){
+  if(!sbReady())return '';
+  if(AUTH&&AUTH.user)return `<h3>Mon compte</h3><p class="note">Connecté : <b>${esc(AUTH.user.email||'')}</b><br><span id="sbstate">${esc(syncMsg||'')}</span></p><button class="big" id="sbout" style="background:var(--so);color:var(--ink);margin-top:8px">Se déconnecter</button>`;
+  return `<h3>Mon compte (facultatif)</h3><p class="note">Crée un compte avec l’e-mail d’un parent ou le tien pour retrouver tes points et leçons gardées sur tous tes appareils. Sans compte, tout reste sur ce téléphone.</p><label for="sbemail">E-mail</label><input id="sbemail" type="email" autocomplete="email" inputmode="email" placeholder="exemple@email.com"><label for="sbpass">Mot de passe (8 caractères minimum)</label><input id="sbpass" type="password" autocomplete="current-password" placeholder="••••••••"><button class="big" id="sbin">Se connecter</button><button class="big" id="sbup" style="background:var(--so);color:var(--ink);margin-top:8px">Créer un compte</button><p class="note" id="sbmsg">${esc(authMsg||'')}</p>`;
+}
 // Vidéos YouTube et TikTok listées dans videos.js
 function embed(u){let m;u=String(u||'');if(m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/))return'https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&playsinline=1&rel=0';if(m=u.match(/tiktok\.com\/.*?(\d{15,21})/))return'https://www.tiktok.com/player/v1/'+m[1]+'?autoplay=1&rel=0';return''}
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -210,7 +293,8 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function search(){const q=norm($('q').value.trim()),r=all().filter(l=>norm([l.t,l.m,cl(l),...(l.st||[]).map(s=>s[0])].join(' ')).includes(q));$('res').innerHTML=r.map(row).join('')||'<p class="note" style="margin-top:16px">Aucune leçon trouvée. Essayez un mot plus court.</p>'}
 const wa=String(CF.whatsapp).replace(/\D/g,'');
 function progress(){const pt=Object.values(S.quiz).reduce((a,b)=>a+b*10,0),sv=all().filter(l=>S.save[l.id]);
-  $('prog').innerHTML=`<div class="pts"><span>points gagnés<br>aux quiz</span><strong>${pt}</strong></div><h3>Quiz réussis par classe</h3>${CL.map(c=>{const x=L.filter(l=>l.c===c),d=x.filter(l=>S.quiz[l.id]===l.qz.length).length;return`<div class="bar"><b>${c}</b><span><i style="width:${x.length?d/x.length*100:0}%"></i></span>${d} / ${x.length}</div>`}).join('')}<h3>Leçons gardées</h3>${sv.map(row).join('')||'<p class="note">Touchez « Garder » sur une leçon pour la retrouver ici.</p>'}<h3>À propos</h3>${inst?'<button class="big" id="inst" style="margin:0 0 14px">Installer RéviClip sur ce téléphone</button>':''}${/\d{8}/.test(wa)?`<a class="lk" href="https://wa.me/${wa}">Nous écrire sur WhatsApp</a>`:''}<p class="note">RéviClip ne demande ni compte ni nom. Tes points et tes leçons gardées restent sur ton téléphone. Les vidéos YouTube et TikTok suivent les règles de confidentialité de ces services.</p>`}
+  $('prog').innerHTML=accountHTML()+`<div class="pts"><span>points gagnés<br>aux quiz</span><strong>${pt}</strong></div><h3>Quiz réussis par classe</h3>${CL.map(c=>{const x=L.filter(l=>l.c===c),d=x.filter(l=>S.quiz[l.id]===l.qz.length).length;return`<div class="bar"><b>${c}</b><span><i style="width:${x.length?d/x.length*100:0}%"></i></span>${d} / ${x.length}</div>`}).join('')}<h3>Leçons gardées</h3>${sv.map(row).join('')||'<p class="note">Touchez « Garder » sur une leçon pour la retrouver ici.</p>'}<h3>À propos</h3>${inst?'<button class="big" id="inst" style="margin:0 0 14px">Installer RéviClip sur ce téléphone</button>':''}${/\d{8}/.test(wa)?`<a class="lk" href="https://wa.me/${wa}">Nous écrire sur WhatsApp</a>`:''}<p class="note">RéviClip ne demande ni nom ni adresse. Sans compte, tes points et tes leçons gardées restent sur ton téléphone. Avec un compte (e-mail), tu les retrouves sur tous tes appareils. Les vidéos YouTube et TikTok suivent les règles de confidentialité de ces services.</p>`;
+  const b1=$('sbin'),b2=$('sbup'),b3=$('sbout');if(b1)b1.onclick=()=>sbAuth('login');if(b2)b2.onclick=()=>sbAuth('signup');if(b3)b3.onclick=sbOut}
 function show(t){tab=t;$('feed').hidden=document.querySelector('.top').hidden=t!=='home';for(const p of['search','progress'])$(p).hidden=p!==t;
   $('nav').innerHTML=[['home','Leçons'],['search','Chercher'],['progress','Progrès']].map(([k,n])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}>${ic(k)}${n}</button>`).join('');
   if(t!=='home'){if('speechSynthesis'in window)speechSynthesis.cancel();stopv()}if(t==='search')search();if(t==='progress')progress()}
@@ -222,6 +306,7 @@ addEventListener('hashchange',()=>{const i=hid();if(find(i)&&cur?.dataset.id!==i
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(tab==='progress')progress()});
 document.querySelector('.app').addEventListener('click',e=>{if(e.target.closest('#inst')&&inst){inst.prompt();inst=null}});
 if(find(hid()))S.cls='Tous';chips();show('home');feed(hid());requestAnimationFrame(tick);
+if(sbReady()&&AUTH)sbPull().then(ok=>{if(ok&&tab==='progress')progress()});
 if(Object.values(CF).some(secrete)){clearTimeout(tt);$('toast').textContent='Clé secrète trouvée dans config.js : retirez-la et remplacez-la tout de suite.';$('toast').hidden=false}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
