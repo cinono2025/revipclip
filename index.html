@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RéviClip</title>
+<meta name="description" content="Des leçons courtes à faire défiler, de la 6e à la Terminale, avec un quiz après chacune.">
+<meta property="og:title" content="RéviClip : révise en clips courts"><meta property="og:description" content="Des leçons courtes de la 6e à la Terminale, avec un quiz après chacune."><meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><meta name="theme-color" content="#0f5f4a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+/* Chaque leçon a sa couleur de cahier ; figures à la craie, accent jaune. */
+:root{color-scheme:light dark;--p:light-dark(#fff,#16211d);--ink:light-dark(#14231d,#eef5f0);--mu:light-dark(#55655d,#a9bab1);--ln:light-dark(#dbe3de,#30423a);--so:light-dark(#eef3ef,#20302a);--ac:light-dark(#0f5f4a,#ffe066);--on:light-dark(#fff,#14231d);--ch:#ffe066}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b2c23;color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ch);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}h1,h2,h3,p{margin:0}
+.app{height:100%;max-width:480px;margin:auto;position:relative;display:flex;flex-direction:column;background:#0f5f4a;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.top{position:absolute;z-index:3;top:0;left:0;right:0;padding:8px 0 0;color:#fff}
+.top b{display:block;font-weight:800;font-size:20px;padding:0 16px}
+.cls{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none}
+.cls button{flex:none;padding:0 14px;border-radius:22px;color:#fff;font-size:15px;background:rgba(0,0,0,.22)}
+.cls [aria-pressed=true]{background:#fff;color:#14231d;font-weight:600}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;color:#fff;background:var(--c);display:flex;flex-direction:column;padding:112px 16px 14px;overflow:hidden}
+.clip h2{font-size:clamp(25px,7.6vw,34px);line-height:1.08;font-weight:800;text-wrap:balance}
+.meta{font-size:14px;margin-bottom:6px}
+.fig{flex:1;min-height:0;padding-right:62px;display:grid;place-items:center;cursor:pointer}
+.emb{width:100%;height:100%}.emb iframe{border:0;width:100%;height:100%;border-radius:14px;background:#000}
+.nx{align-self:flex-start;background:rgba(255,255,255,.16);border-radius:22px;padding:0 18px;color:#fff;font-size:16px}
+.fig svg{width:100%;height:100%;max-height:360px}
+.fig text{font-family:Lexend,system-ui,sans-serif;font-weight:600;fill:#fff;font-size:20px;text-anchor:middle}
+.fig .y{fill:var(--ch)}.fig .k{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.fig .ky{stroke:var(--ch)}
+[data-s]{opacity:0;transition:opacity .5s}[data-s].on{opacity:1}
+.say{padding-right:76px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;font-size:19px;line-height:1.35;font-weight:600}
+.say sup{line-height:0}
+.seg{display:flex;gap:4px;margin:12px 76px 0 0}.seg button{flex:1;min-height:24px;padding:10px 0;background:none}
+.seg i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.seg i::after{content:"";display:block;height:100%;width:var(--w,0%);background:var(--ch)}
+.rail{position:absolute;right:8px;bottom:14px;display:flex;flex-direction:column;gap:8px;width:68px}
+.rail button{display:grid;justify-items:center;gap:2px;font-size:13px;color:#fff;padding:4px 0}
+.rail svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail [aria-pressed=true] svg{fill:var(--ch);stroke:var(--ch)}
+.rail .qz{background:var(--ch);color:#14231d;border-radius:16px;font-weight:600;padding:8px 0}.rail .qz svg{stroke:#14231d}
+.rail .qz.go{animation:b .7s 3}@keyframes b{50%{transform:scale(1.14)}}
+.pz{position:absolute;left:50%;top:46%;width:76px;height:76px;margin:-38px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none}
+</style>
+<header class="top"><b>RéviClip</b><div class="cls" id="cls" role="group" aria-label="Choisir la classe"></div></header>
+<main id="feed" tabindex="0" aria-label="Fil des leçons"></main>
+
+<style>
+.page{flex:1;overflow-y:auto;background:var(--p);padding:20px 16px 28px}
+.page h1{font-size:32px;line-height:1.05;font-weight:800;margin-bottom:14px}
+.page h3{font-size:18px;margin:26px 0 8px}
+.page input,.page select{width:100%;min-height:48px;border:2px solid var(--ln);border-radius:12px;background:var(--p);padding:0 14px;font-size:16px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.row{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:10px 0;border-bottom:1px solid var(--ln)}
+.row i{flex:none;width:44px;height:60px;border-radius:10px;background:var(--c)}.row b{display:block;font-weight:600;line-height:1.25}.row small,.note{font-size:14px;color:var(--mu)}
+.big{background:var(--ac);color:var(--on);border-radius:14px;width:100%;padding:0 18px;min-height:52px;font-weight:600;margin-top:18px}
+.lk{display:block;padding:12px 0;font-weight:600;color:var(--ac)}
+.pts{background:#0f5f4a;color:#fff;border-radius:20px;padding:18px 20px;display:flex;align-items:end;justify-content:space-between;gap:12px}.pts strong{font-size:60px;line-height:1;font-weight:800;color:var(--ch)}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:7px 0;font-size:15px}.bar span{height:14px;border-radius:7px;background:var(--so);overflow:hidden}.bar span i{display:block;height:100%;background:var(--ac)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--p);border-top:1px solid var(--ln)}
+nav button{display:grid;justify-items:center;align-content:center;font-size:13px;min-height:58px;color:var(--mu)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--ac);font-weight:600}
+</style>
+<section class="page" id="search" hidden><h1>Chercher une leçon</h1><input id="q" type="search" placeholder="Fraction, triangle, Ohm…" aria-label="Chercher une leçon"><div id="res"></div></section>
+<section class="page" id="progress" hidden><h1>Mes progrès</h1><div id="prog"></div></section>
+<nav id="nav" aria-label="Menu"></nav>
+
+<style>
+#veil{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:5;display:flex;align-items:flex-end}
+.sheet{background:var(--p);width:100%;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}.sheet header button{font-weight:600;padding:0 8px;color:var(--ac)}
+.sheet h3{font-size:22px;line-height:1.25;margin:8px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:17px}
+.opt.ok{background:#1c7a4d;border-color:#1c7a4d;color:#fff}.opt.no{background:#b3361f;border-color:#b3361f;color:#fff}
+.why{background:var(--so);border-radius:14px;padding:12px 14px}
+#toast{position:absolute;z-index:6;left:16px;right:16px;bottom:76px;background:#14231d;color:#fff;border-radius:14px;padding:12px 16px;text-align:center}
+</style>
+<div id="veil" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Quiz"></div></div>
+<div id="toast" role="status" hidden></div>
+</div>
+
+<!-- Réglages du propriétaire : config.js n'est jamais livré avec les mises à jour. -->
+<script src="config.js"></script>
+<script src="videos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CL=['6e','5e','4e','3e','2nde','1ère','Tle'];
+const sq=(x,y,n,c,o='')=>`<g ${o}>${Array.from({length:n},(_,i)=>`<circle cx="${x+i*26}" cy="${y}" r="10" fill="${c}"/>`).join('')}</g>`;
+const Y='#ffe066';
+// f : figure ; st : étapes [texte affiché, texte lu] ; qz : [question, réponses, indice de la bonne, explication]
+const L=[
+{id:'somme-1-a-100',t:'1 + 2 + 3 + … + 100 en dix secondes',m:'Énigme',c:null,col:'#7a2a5c',
+ f:`<text x="40" y="60">1</text><text x="95" y="60">2</text><text x="150" y="60">3</text><text x="200" y="60">…</text><text x="255" y="60">99</text><text x="320" y="60">100</text><g data-s="1"><path class="k ky" d="M40 76Q180 190 320 76"/><path class="k ky" d="M95 76Q175 145 255 76"/><text class="y" x="180" y="165">101</text></g><g data-s="2"><text x="180" y="215" style="font-size:26px">50 paires</text></g><g data-s="3"><text class="y" x="180" y="275" style="font-size:44px">5 050</text></g>`,
+ st:[['Peux-tu additionner tous les nombres de 1 à 100 sans calculatrice ?'],['Associe le premier et le dernier : 1 + 100 = 101. Puis 2 + 99 = 101 !'],['100 nombres, cela fait 50 paires qui valent chacune 101.'],['50 × 101 = 5 050. C’est fini !','50 fois 101 égale 5050. C’est fini !']],
+ qz:[['Combien vaut 1 + 2 + … + 10 ?',['50','55','110'],1,'5 paires qui valent 11 : 5 × 11 = 55.'],['Et 1 + 2 + … + 20 ?',['210','200','420'],0,'10 paires qui valent 21 : 10 × 21 = 210.']]},
+{id:'fractions-6e',t:'Additionner deux fractions de même dénominateur',m:'Maths',c:'6e',col:'#b3361f',
+ f:`${Array.from({length:8},(_,i)=>`<rect x="${20+i*40}" y="60" width="40" height="80" fill="${i<3?Y:i<5?'#fff':'none'}" ${i<3?'data-s="1"':i<5?'data-s="2"':''}/>`).join('')}${Array.from({length:8},(_,i)=>`<rect class="k" x="${20+i*40}" y="60" width="40" height="80"/>`).join('')}<g data-s="1"><text class="y" x="80" y="44">3/8</text></g><g data-s="2"><text x="180" y="44">2/8</text></g><g data-s="3"><text class="y" x="180" y="225" style="font-size:40px">3/8 + 2/8 = 5/8</text></g>`,
+ st:[['Une tablette de chocolat est coupée en 8 parts égales.'],['Awa mange 3 parts : 3/8 de la tablette.','Awa mange 3 parts : trois huitièmes de la tablette.'],['Koffi mange 2 parts : 2/8 de la tablette.','Koffi mange 2 parts : deux huitièmes de la tablette.'],['On additionne les numérateurs et on garde le dénominateur.']],
+ qz:[['3/7 + 2/7 = ?',['5/14','5/7','6/7'],1,'On additionne 3 et 2, et on garde le dénominateur 7.'],['5/9 − 1/9 = ?',['4/9','4/0','6/9'],0,'Même règle avec la soustraction : 5 − 1 = 4, sur 9.']]},
+{id:'angles-triangle',t:'Trouver le troisième angle d’un triangle',m:'Maths',c:'5e',col:'#1f3f9e',
+ f:`<path class="k" d="M30 220H330L215 40Z"/><g data-s="1"><text class="y" x="90" y="208">50°</text><text class="y" x="276" y="208">60°</text></g><g data-s="2"><text x="180" y="262">50° + 60° = 110°</text></g><g data-s="3"><text class="y" x="208" y="102" style="font-size:24px">70°</text></g>`,
+ st:[['Dans tout triangle, la somme des trois angles est 180°.','Dans tout triangle, la somme des trois angles est 180 degrés.'],['Ici, on connaît deux angles : 50° et 60°.','Ici, on connaît deux angles : 50 degrés et 60 degrés.'],['On les additionne : 110°.','On les additionne : 110 degrés.'],['180° − 110° = 70°. Voilà le troisième angle.','180 moins 110 égale 70 degrés. Voilà le troisième angle.']],
+ qz:[['Deux angles mesurent 90° et 35°. Le troisième ?',['45°','55°','65°'],1,'90 + 35 = 125, et 180 − 125 = 55.'],['Chaque angle d’un triangle équilatéral mesure…',['60°','45°','90°'],0,'Trois angles égaux : 180 ÷ 3 = 60.']]},
+{id:'photosynthese',t:'Comment une plante fabrique sa nourriture',m:'SVT',c:'6e',col:'#1c6b3a',
+ f:`<path class="k" d="M20 240H340"/><path class="k" d="M180 240V90"/><path d="M180 150Q100 150 85 90Q160 85 180 150Z" fill="#8fd16a"/><path d="M180 130Q260 130 275 70Q200 65 180 130Z" fill="#8fd16a"/><g data-s="1"><circle cx="45" cy="42" r="22" fill="${Y}"/><path class="k ky" d="M68 62L98 86M40 70V96M74 42H110"/><text class="y" x="150" y="30">lumière</text></g><g data-s="2"><path class="k" d="M150 285Q180 275 180 246"/><text x="92" y="290">eau</text><path class="k" d="M335 120L284 100"/><text x="308" y="150">CO₂</text></g><g data-s="3"><path class="k ky" d="M268 62L300 32"/><text class="y" x="318" y="26">O₂</text><text class="y" x="92" y="200">sucres</text></g>`,
+ st:[['Une plante verte n’a pas de bouche. Alors, comment se nourrit-elle ?'],['Ses feuilles captent la lumière du soleil.'],['Elle utilise aussi l’eau du sol et le dioxyde de carbone de l’air.'],['Elle fabrique des sucres et rejette du dioxygène : c’est la photosynthèse.']],
+ qz:[['Quel gaz la plante rejette-t-elle pendant la photosynthèse ?',['Le dioxygène','Le dioxyde de carbone','L’azote'],0,'Elle absorbe le dioxyde de carbone et rejette du dioxygène.'],['Sans lumière, la photosynthèse…',['continue','s’arrête','accélère'],1,'La lumière apporte l’énergie nécessaire.']]},
+{id:'puissances-4e',t:'Multiplier deux puissances du même nombre',m:'Maths',c:'4e',col:'#0b6277',
+ f:`<text x="180" y="52" style="font-size:38px">2³ × 2⁴</text><g data-s="1">${sq(44,110,3,Y)}<text class="y" x="70" y="152">2×2×2</text></g><g data-s="2">${sq(170,110,4,'#fff')}<text x="250" y="152">2×2×2×2</text></g><g data-s="3"><text class="y" x="180" y="235" style="font-size:42px">2³⁺⁴ = 2⁷</text><text x="180" y="280">= 128</text></g>`,
+ st:[['Combien font 2³ × 2⁴ ?','Combien font 2 puissance 3, fois 2 puissance 4 ?'],['2³, c’est 3 facteurs égaux à 2.','2 puissance 3, c’est 3 facteurs égaux à 2.'],['2⁴, c’est 4 facteurs égaux à 2.','2 puissance 4, c’est 4 facteurs égaux à 2.'],['En tout, 7 facteurs : on additionne les exposants.']],
+ qz:[['5² × 5⁶ = ?',['5⁸','5¹²','25⁸'],0,'On additionne les exposants : 2 + 6 = 8.'],['10³ × 10 = ?',['10³','10⁴','100³'],1,'10 s’écrit 10¹, donc 3 + 1 = 4.']]},
+{id:'pythagore-3e',t:'Pythagore : calculer l’hypoténuse',m:'Maths',c:'3e',col:'#0f5f4a',
+ f:`<path class="k" d="M150 190V94H278V190Z" style="stroke:none"/><path class="k" d="M130 180H258L130 84Z"/><path class="k" d="M130 164H146V180"/><g data-s="1"><path d="M130 84V180H34V84Z" fill="rgba(255,255,255,.28)"/><text x="82" y="140">3² = 9</text><path d="M130 180H258V298H130Z" fill="rgba(255,255,255,.28)"/><text x="194" y="246">4² = 16</text></g><g data-s="2"><text class="y" x="276" y="66" style="font-size:24px">9 + 16 = 25</text></g><g data-s="3"><path class="k ky" d="M130 84L258 180"/><text class="y" x="222" y="124" style="font-size:28px">5</text></g>`,
+ st:[['Un triangle rectangle a deux côtés de 3 cm et 4 cm. Combien mesure le plus long ?','Un triangle rectangle a deux côtés de 3 centimètres et 4 centimètres. Combien mesure le plus long ?'],['On met au carré les deux côtés de l’angle droit : 9 et 16.'],['On additionne : le carré de l’hypoténuse vaut 25.'],['√25 = 5. L’hypoténuse mesure 5 cm.','Racine carrée de 25 égale 5. L’hypoténuse mesure 5 centimètres.']],
+ qz:[['Côtés de l’angle droit : 6 et 8. L’hypoténuse ?',['10','14','100'],0,'36 + 64 = 100, et √100 = 10.'],['L’hypoténuse est le côté…',['le plus court','opposé à l’angle droit','vertical'],1,'C’est aussi le plus long des trois côtés.']]},
+{id:'loi-ohm',t:'La loi d’Ohm en une formule',m:'PCT',c:'3e',col:'#a34400',
+ f:`<path class="k" d="M60 70H130M230 70H300V210H200M160 210H60V70"/><rect class="k" x="130" y="50" width="100" height="40"/><path class="k" d="M200 185V235M160 198V222"/><text x="180" y="77">R</text><g data-s="1"><text class="y" x="180" y="36">10 Ω</text></g><g data-s="2"><path class="k ky" d="M84 70L98 62M84 70L98 78"/><text class="y" x="60" y="48">0,5 A</text></g><g data-s="3"><text class="y" x="180" y="148" style="font-size:30px">U = 5 V</text></g>`,
+ st:[['Tension, résistance, intensité : U = R × I.','Tension, résistance, intensité : U égale R fois I.'],['La résistance vaut 10 ohms.'],['Le courant qui la traverse vaut 0,5 ampère.'],['U = 10 × 0,5 = 5 volts.','U égale 10 fois 0,5, égale 5 volts.']],
+ qz:[['R = 20 Ω et I = 0,2 A. Que vaut U ?',['100 V','4 V','0,01 V'],1,'20 × 0,2 = 4 volts.'],['Pour trouver I, on calcule…',['U ÷ R','U × R','R ÷ U'],0,'Si U = R × I, alors I = U ÷ R.']]},
+{id:'participe-avoir',t:'Mangé ou mangées ? L’accord avec avoir',m:'Français',c:'4e',col:'#5a3a8c',
+ f:`<text x="180" y="62" style="font-size:22px">J’ai mangé les mangues.</text><g data-s="1"><path class="k" d="M176 78Q235 112 270 78"/><text x="180" y="130">COD après : pas d’accord</text></g><g data-s="2"><text x="180" y="196" style="font-size:22px">Les mangues que j’ai mangé<tspan class="y">es</tspan></text></g><g data-s="3"><path class="k ky" d="M310 210Q200 250 95 210"/><text class="y" x="180" y="272">COD avant : accord</text></g>`,
+ st:[['Avec « avoir », le participe passé ne s’accorde jamais avec le sujet.'],['Le COD « les mangues » est placé après le verbe : on écrit « mangé ».','Le C O D « les mangues » est placé après le verbe : pas d’accord.'],['Ici, « que » remplace « les mangues » et se trouve avant le verbe.'],['On accorde alors avec le COD, féminin pluriel : « mangées ».','On accorde alors avec le C O D, féminin pluriel : E, S.']],
+ qz:[['Choisis : « Les lettres que Paul a… »',['écrit','écrites','écrits'],1,'« Que » remplace « les lettres », COD placé avant : féminin pluriel.'],['Choisis : « Awa a… la porte. »',['ouvert','ouverte','ouvertes'],0,'Le COD « la porte » est après le verbe : pas d’accord.']]},
+{id:'chasles-2nde',t:'La relation de Chasles avec deux flèches',m:'Maths',c:'2nde',col:'#8c1f3f',
+ f:`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${Y}"/></marker></defs><text x="36" y="222">A</text><text x="170" y="42">B</text><text x="330" y="196">C</text><g data-s="1"><path class="k" marker-end="url(#a)" d="M52 206L166 56"/></g><g data-s="2"><path class="k" marker-end="url(#a)" d="M172 56L312 182"/></g><g data-s="3"><path class="k ky" marker-end="url(#b)" d="M54 212L310 190"/><text class="y" x="180" y="270" style="font-size:25px">A→B + B→C = A→C</text></g>`,
+ st:[['Trois points A, B et C. Comment aller de A à C ?'],['On suit d’abord le vecteur AB.','On suit d’abord le vecteur A B.'],['Puis le vecteur BC, qui part de B, là où le premier s’arrête.','Puis le vecteur B C, qui part de B, là où le premier s’arrête.'],['Le trajet total est le vecteur AC : c’est la relation de Chasles.','Le trajet total est le vecteur A C : c’est la relation de Chasles.']],
+ qz:[['Vecteur MN + vecteur NP = ?',['vecteur MP','vecteur PM','vecteur NM'],0,'La lettre N du milieu disparaît : il reste M puis P.'],['Vecteur AB + vecteur BA = ?',['vecteur AB','vecteur nul','2 vecteurs AB'],1,'On revient au point de départ : c’est le vecteur nul.']]},
+{id:'discriminant-1ere',t:'Résoudre x² − 5x + 6 = 0',m:'Maths',c:'1ère',col:'#24566b',
+ f:`<path class="k" style="stroke-width:3" d="M20 200H335M35 30V285"/><path class="k" d="M105 75Q185 365 265 75" /><g data-s="1"><text x="190" y="26">Δ = b² − 4ac</text></g><g data-s="2"><text class="y" x="190" y="54">Δ = 25 − 24 = 1</text></g><g data-s="3"><circle cx="155" cy="200" r="8" fill="${Y}"/><circle cx="215" cy="200" r="8" fill="${Y}"/><text class="y" x="136" y="190">2</text><text class="y" x="234" y="190">3</text></g>`,
+ st:[['Ici a = 1, b = −5 et c = 6. Où la courbe coupe-t-elle l’axe ?','Ici a égale 1, b égale moins 5 et c égale 6. Où la courbe coupe-t-elle l’axe ?'],['On calcule le discriminant : Δ = b² − 4ac.','On calcule le discriminant : delta égale b au carré moins 4 a c.'],['Δ = 25 − 24 = 1. Il est positif : deux solutions.','Delta égale 25 moins 24, égale 1. Il est positif : deux solutions.'],['x = (5 − 1) ÷ 2 = 2 et x = (5 + 1) ÷ 2 = 3.','Les solutions sont 2 et 3.']],
+ qz:[['Si Δ est négatif, l’équation a, dans ℝ…',['deux solutions','une solution','aucune solution'],2,'La courbe ne coupe pas l’axe des abscisses.'],['Le discriminant de x² − 4x + 4 vaut…',['0','8','32'],0,'16 − 16 = 0 : une seule solution, x = 2.']]},
+{id:'limite-tle',t:'Pourquoi 1/x tend vers 0 à l’infini',m:'Maths',c:'Tle',col:'#3d4a8f',
+ f:`<path class="k" style="stroke-width:3" d="M30 230H340M40 30V250"/><path class="k" d="${Array.from({length:60},(_,i)=>{const x=.5+i*.16;return(i?'L':'M')+(40+x*30).toFixed(1)+' '+(230-95/x).toFixed(1)}).join('')}"/><g data-s="1"><circle cx="70" cy="135" r="7" fill="${Y}"/><text class="y" x="112" y="128">1/1 = 1</text></g><g data-s="2"><text class="y" x="215" y="176">1/100 = 0,01</text></g><g data-s="3"><path class="k ky" d="M190 210H325M313 202L325 210L313 218" /><text class="y" x="195" y="60" style="font-size:25px">lim 1/x = 0</text><text x="195" y="86" style="font-size:16px">quand x → +∞</text></g>`,
+ st:[['Que devient 1/x quand x devient immense ?','Que devient 1 sur x quand x devient immense ?'],['Pour x = 1, on obtient 1.','Pour x égale 1, on obtient 1.'],['Pour x = 100, on obtient 0,01. Pour x = 1 000 000, presque rien.','Pour x égale 100, on obtient 0,01. Pour x égale un million, presque rien.'],['La courbe s’approche de l’axe sans jamais le toucher : la limite est 0.']],
+ qz:[['Limite de 3 + 1/x quand x → +∞ ?',['0','3','+∞'],1,'1/x tend vers 0, il reste 3.'],['La droite y = 0 est, pour cette courbe, une asymptote…',['horizontale','verticale','oblique'],0,'La courbe se rapproche de l’axe des abscisses, qui est horizontal.']]}
+];
+const nb=s=>s.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/→ /g,'→\u00a0').replace(/ ([÷×−=+]) /g,'\u00a0$1\u00a0');
+L.forEach(l=>{l.t=nb(l.t);l.st.forEach(x=>x[0]=nb(x[0]));l.qz.forEach(x=>{x[0]=nb(x[0]);x[3]=nb(x[3])})});
+const I={home:'M3 11L12 3L21 11V21H14V14H10V21H3Z',search:'M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4M16 16L21 21',publish:'M12 5V19M5 12H19',progress:'M4 20V12M12 20V4M20 20V9',heart:'M12 20C2 13 3 5 8 5C10.500 5 12 8 12 8C12 8 13.500 5 16 5C21 5 22 13 12 20Z',save:'M6 3H18V21L12 16L6 21Z',share:'M4 12V20H20V12M12 15V3M8 7L12 3L16 7',voice:'M4 9H8L13 5V19L8 15H4ZM16 9Q18 12 16 15M18.500 6.500Q22 12 18.500 17.500',quiz:'M8 8Q8 4 12 4Q16 4 16 8Q16 11 12 12V15M12 19V19.500'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+let S={like:{},save:{},quiz:{},cls:'Tous'};try{S={...S,...JSON.parse(localStorage.getItem('reviclip')||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem('reviclip',JSON.stringify(S))}catch(e){}};
+let cur=null,step=0,el=0,play=true,voice=false,tab='home',back=null,tt;
+const CF={whatsapp:'',supabaseUrl:'',supabaseClePublique:'',...(window.CONFIG||{})};
+// Une clé secrète ne doit jamais se trouver dans une page web.
+function secrete(k){k=String(k||'');if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}}
+// Vidéos YouTube et TikTok listées dans videos.js
+function embed(u){let m;u=String(u||'');if(m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/))return'https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&playsinline=1&rel=0';if(m=u.match(/tiktok\.com\/.*?(\d{15,21})/))return'https://www.tiktok.com/player/v1/'+m[1]+'?autoplay=1&rel=0';return''}
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const V=(window.VIDEOS||[]).map(v=>({id:'v-'+slug(v.titre),t:nb(String(v.titre)),m:v.matiere||'Maths',c:CL.includes(v.classe)?v.classe:null,col:'#14231d',v:embed(v.lien),st:[],qz:(v.quiz||[]).map(q=>q.map((x,i)=>i===1?x.map(esc):typeof x==='string'?esc(x):x))})).filter(v=>v.v);
+const all=()=>[...V,...L],find=i=>all().find(l=>l.id===i),cl=l=>l.c||'Toutes classes';
+const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
+
+function chips(){$('cls').innerHTML=['Tous',...CL].map(c=>`<button data-c="${c}" aria-pressed="${S.cls===c}">${c}</button>`).join('')}
+function feed(id){
+  const list=all().filter(l=>S.cls==='Tous'||!l.c||l.c===S.cls).sort((a,b)=>S.cls==='Tous'?0:(b.c===S.cls)-(a.c===S.cls));
+  $('feed').innerHTML=list.map(l=>`<article class="clip" data-id="${l.id}" style="--c:${l.col}"><p class="meta">${l.m}, ${cl(l)}</p><h2>${esc(l.t)}</h2><div class="fig">${l.v?`<div class="emb" data-src="${esc(l.v)}"></div>`:`<svg viewBox="0 0 360 300" role="img" aria-label="${esc(l.t)}">${l.f}</svg>`}</div><p class="say">${l.v?'<button class="nx" data-a="next">Leçon suivante</button>':''}</p>${l.v?'':`<div class="seg">${l.st.map((_,i)=>`<button data-go="${i}" aria-label="Étape ${i+1}"><i></i></button>`).join('')}</div>`}<div class="rail"><button data-a="like" aria-pressed="${!!S.like[l.id]}">${ic('heart')}J’aime</button><button data-a="save" aria-pressed="${!!S.save[l.id]}">${ic('save')}Garder</button><button data-a="share">${ic('share')}Partager</button>${!l.v&&'speechSynthesis'in window?`<button data-a="voice" aria-pressed="${voice}">${ic('voice')}Voix</button>`:''}${!l.qz.length?'':`<button class="qz" data-a="quiz">${ic('quiz')}Quiz</button>`}</div><div class="pz" hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4L20 12L7 20Z"/></svg></div></article>`).join('');
+  io.disconnect();document.querySelectorAll('.clip').forEach(a=>io.observe(a));
+  const t=id&&document.querySelector(`.clip[data-id="${id}"]`);$('feed').scrollTop=t?t.offsetTop-$('feed').offsetTop:0;cur=null;start(t||document.querySelector('.clip'));
+}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.target!==cur)start(e.target)},{root:$('feed'),threshold:.6});
+const stopv=()=>{const e=cur?.querySelector('.emb');if(e)e.innerHTML=''};
+function playv(a){const e=a.querySelector('.emb');e.innerHTML=`<iframe src="${esc(e.dataset.src)}" title="Vidéo de la leçon" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+function start(a){if(!a)return;stopv();cur=a;if(location.hash.slice(1)!==a.dataset.id)history.replaceState(null,'','#'+a.dataset.id);play=true;el=0;const l=find(a.dataset.id);a.querySelector('.pz').hidden=true;if(l.v)playv(a);else go(0)}
+const dur=l=>l.st[step][0].length*62+1700;
+function go(i){const l=find(cur.dataset.id);step=i;el=0;cur.querySelectorAll('[data-s]').forEach(n=>n.classList.toggle('on',+n.dataset.s<=i));cur.querySelector('.say').textContent=l.st[i][0];cur.querySelector('.qz').classList.toggle('go',false);bars(l);speak(l)}
+function bars(l){cur.querySelectorAll('.seg i').forEach((b,i)=>b.style.setProperty('--w',(i<step?100:i>step?0:Math.min(100,el/dur(l)*100))+'%'))}
+function speak(l){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();if(!voice||!play||tab!=='home')return;const u=new SpeechSynthesisUtterance(l.st[step][1]||l.st[step][0]);u.lang='fr-FR';const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+function pause(p){play=!p;if(!cur)return;cur.querySelector('.pz').hidden=!p;if(p&&'speechSynthesis'in window)speechSynthesis.cancel()}
+let last=performance.now();
+function tick(n){const d=Math.min(100,n-last);last=n;if(play&&cur&&tab==='home'&&$('veil').hidden){const l=find(cur.dataset.id);if(l&&!l.v){el+=d;const talk=voice&&'speechSynthesis'in window&&speechSynthesis.speaking;if(el>=dur(l)&&(!talk||el>dur(l)*2.5)){if(step<l.st.length-1)go(step+1);else{play=false;cur.querySelector('.qz').classList.add('go')}}bars(l)}}requestAnimationFrame(tick)}
+
+$('cls').onclick=e=>{const c=e.target.dataset.c;if(c){S.cls=c;keep();chips();feed()}};
+$('feed').onclick=e=>{const a=e.target.closest('.clip');if(!a)return;const l=find(a.dataset.id),b=e.target.closest('button');
+  if(!b){if(!l.v&&e.target.closest('.fig')){if(!l.v&&!play&&step===l.st.length-1&&el>=dur(l)){play=true;go(0)}else pause(play)}return}
+  if(b.dataset.go){play=true;a.querySelector('.pz').hidden=true;go(+b.dataset.go);return}
+  const k=b.dataset.a;
+  if(k==='like'||k==='save'){S[k][l.id]=!S[k][l.id];keep();b.setAttribute('aria-pressed',S[k][l.id]);if(k==='save')toast(S.save[l.id]?'Gardé dans Mes progrès':'Retiré de vos leçons gardées')}
+  if(k==='voice'){voice=!voice;document.querySelectorAll('[data-a=voice]').forEach(x=>x.setAttribute('aria-pressed',voice));speak(l);toast(voice?'Voix activée':'Voix coupée')}
+  if(k==='next'){const n=a.nextElementSibling;n?n.scrollIntoView({behavior:'smooth'}):toast('C’était la dernière leçon de ce fil')}
+  if(k==='share'){const url=location.origin+location.pathname+'#'+l.id,text=`Regarde cette leçon sur RéviClip : « ${l.t} » (${cl(l)})`;if(navigator.share)navigator.share({title:'RéviClip',text,url}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+url).then(()=>toast('Lien copié : collez-le dans WhatsApp'),()=>toast('Copie refusée par ce navigateur'))}
+  if(k==='quiz')quiz(l,0,0)};
+$('feed').onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d&&cur){e.preventDefault();(d>0?cur.nextElementSibling:cur.previousElementSibling)?.scrollIntoView({behavior:'smooth'})}if(e.key===' '&&e.target===$('feed')&&!find(cur.dataset.id).v){e.preventDefault();pause(play)}};
+
+function quiz(l,i,ok){if('speechSynthesis'in window)speechSynthesis.cancel();if($('veil').hidden)back=document.activeElement;$('veil').hidden=false;const Q=l.qz;
+  if(i>=Q.length){const old=S.quiz[l.id]||0;S.quiz[l.id]=Math.max(old,ok);keep();
+    $('sheet').innerHTML=`<header><b>Résultat</b><button data-x>Fermer</button></header><h3>${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''} sur ${Q.length}</h3><p>${ok===Q.length?'Leçon maîtrisée. Passe à la suivante !':'Revois la leçon, puis réessaie : seul ton meilleur score compte.'}</p><button class="big" data-n>Leçon suivante</button><button class="big" data-r style="background:var(--so);color:var(--ink);margin-top:10px">Refaire le quiz</button>`;
+    $('sheet').querySelector('[data-r]').onclick=()=>quiz(l,0,0);$('sheet').querySelector('[data-n]').onclick=()=>{close();const n=cur.nextElementSibling;n?n.scrollIntoView({behavior:'smooth'}):toast('C’était la dernière leçon de ce fil')}}
+  else{const[q,o,g,w]=Q[i];$('sheet').innerHTML=`<header><span>Question ${i+1} sur ${Q.length}</span><button data-x>Fermer</button></header><h3>${q}</h3>${o.map((x,j)=>`<button class="opt" data-j="${j}">${x}</button>`).join('')}<div id="why"></div>`;
+    $('sheet').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;$('sheet').querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===g)x.classList.add('ok');else if(k===j)x.classList.add('no')});$('why').innerHTML=`<p class="why"><b>${j===g?'Bravo !':'Pas tout à fait.'}</b> ${w}</p><button class="big">Continuer</button>`;const n=$('why').querySelector('button');n.onclick=()=>quiz(l,i+1,ok+(j===g));n.focus()})}
+  $('sheet').querySelector('[data-x]').onclick=close;$('sheet').querySelector('button').focus()}
+function close(){$('veil').hidden=true;back?.focus?.()}
+$('veil').onclick=e=>{if(e.target===$('veil'))close()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)close()});
+
+const row=l=>`<button class="row" data-open="${l.id}"><i style="--c:${l.col}"></i><span><b>${esc(l.t)}</b><small>${l.m}, ${cl(l)}</small></span></button>`;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function search(){const q=norm($('q').value.trim()),r=all().filter(l=>norm([l.t,l.m,cl(l),...(l.st||[]).map(s=>s[0])].join(' ')).includes(q));$('res').innerHTML=r.map(row).join('')||'<p class="note" style="margin-top:16px">Aucune leçon trouvée. Essayez un mot plus court.</p>'}
+const wa=String(CF.whatsapp).replace(/\D/g,'');
+function progress(){const pt=Object.values(S.quiz).reduce((a,b)=>a+b*10,0),sv=all().filter(l=>S.save[l.id]);
+  $('prog').innerHTML=`<div class="pts"><span>points gagnés<br>aux quiz</span><strong>${pt}</strong></div><h3>Quiz réussis par classe</h3>${CL.map(c=>{const x=L.filter(l=>l.c===c),d=x.filter(l=>S.quiz[l.id]===l.qz.length).length;return`<div class="bar"><b>${c}</b><span><i style="width:${x.length?d/x.length*100:0}%"></i></span>${d} / ${x.length}</div>`}).join('')}<h3>Leçons gardées</h3>${sv.map(row).join('')||'<p class="note">Touchez « Garder » sur une leçon pour la retrouver ici.</p>'}<h3>À propos</h3>${inst?'<button class="big" id="inst" style="margin:0 0 14px">Installer RéviClip sur ce téléphone</button>':''}${/\d{8}/.test(wa)?`<a class="lk" href="https://wa.me/${wa}">Nous écrire sur WhatsApp</a>`:''}<p class="note">RéviClip ne demande ni compte ni nom. Tes points et tes leçons gardées restent sur ton téléphone. Les vidéos YouTube et TikTok suivent les règles de confidentialité de ces services.</p>`}
+function show(t){tab=t;$('feed').hidden=document.querySelector('.top').hidden=t!=='home';for(const p of['search','progress'])$(p).hidden=p!==t;
+  $('nav').innerHTML=[['home','Leçons'],['search','Chercher'],['progress','Progrès']].map(([k,n])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}>${ic(k)}${n}</button>`).join('');
+  if(t!=='home'){if('speechSynthesis'in window)speechSynthesis.cancel();stopv()}if(t==='search')search();if(t==='progress')progress()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=cur?.dataset.id;show(b.dataset.t);if(b.dataset.t==='home')feed(id)};
+document.querySelector('.app').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){S.cls='Tous';chips();show('home');feed(b.dataset.open)}});
+$('q').oninput=search;
+const hid=()=>decodeURIComponent(location.hash.slice(1));
+addEventListener('hashchange',()=>{const i=hid();if(find(i)&&cur?.dataset.id!==i){S.cls='Tous';chips();show('home');feed(i)}});
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(tab==='progress')progress()});
+document.querySelector('.app').addEventListener('click',e=>{if(e.target.closest('#inst')&&inst){inst.prompt();inst=null}});
+if(find(hid()))S.cls='Tous';chips();show('home');feed(hid());requestAnimationFrame(tick);
+if(Object.values(CF).some(secrete)){clearTimeout(tt);$('toast').textContent='Clé secrète trouvée dans config.js : retirez-la et remplacez-la tout de suite.';$('toast').hidden=false}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
